@@ -23,7 +23,7 @@ login_manager.login_view = 'login'
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    return db.session.get(User, int(user_id))
 
 
 def add_sample_data():
@@ -321,7 +321,7 @@ def bulk_upload():
 
             new_properties = []
 
-            for i in range(10):  # 减少数量便于测试
+            for i in range(10):
                 property_data = Property(
                     title=f"测试房源{i + 1}",
                     description="这是一个测试房源",
@@ -352,7 +352,6 @@ def bulk_upload():
     return render_template('bulk_upload.html')
 
 
-# 房源列表路由 - 添加筛选功能
 @app.route('/properties')
 @login_required
 def properties():
@@ -428,15 +427,32 @@ def properties():
 @login_required
 def property_detail(property_id):
     try:
-        property = Property.query.get_or_404(property_id)
+        property = db.session.get(Property, property_id)
+        if not property:
+            flash('房源不存在！', 'error')
+            return redirect(url_for('properties'))
+
         property.view_count += 1
 
         # 添加浏览历史
-        history = ViewHistory(
-            user_id=current_user.id,
-            property_id=property_id
-        )
-        db.session.add(history)
+        try:
+            # 检查是否已有浏览记录
+            existing_history = ViewHistory.query.filter_by(
+                user_id=current_user.id,
+                property_id=property_id
+            ).first()
+
+            if existing_history:
+                # 更新浏览时间
+                existing_history.viewed_at = datetime.utcnow()
+            else:
+                history = ViewHistory(
+                    user_id=current_user.id,
+                    property_id=property_id
+                )
+                db.session.add(history)
+        except Exception as e:
+            print(f"添加浏览历史错误: {e}")
 
         db.session.commit()
 
@@ -459,15 +475,20 @@ def property_detail(property_id):
     except Exception as e:
         db.session.rollback()
         print(f"房源详情错误: {e}")
-        flash('房源不存在！', 'error')
+        flash('获取房源信息失败！', 'error')
         return redirect(url_for('properties'))
 
 
-# 收藏功能路由
-@app.route('/add_to_favorites/<int:property_id>')
+# 修复收藏功能路由
+@app.route('/favorite/add/<int:property_id>', methods=['POST'])
 @login_required
-def add_to_favorites(property_id):
+def add_favorite(property_id):
     try:
+        # 检查房源是否存在
+        property = db.session.get(Property, property_id)
+        if not property:
+            return jsonify({'success': False, 'message': '房源不存在！'}), 404
+
         # 检查是否已经收藏
         existing_favorite = Favorite.query.filter_by(
             user_id=current_user.id,
@@ -475,45 +496,97 @@ def add_to_favorites(property_id):
         ).first()
 
         if existing_favorite:
-            flash('该房源已在收藏列表中！', 'info')
-        else:
-            favorite = Favorite(
-                user_id=current_user.id,
-                property_id=property_id
-            )
-            db.session.add(favorite)
-            db.session.commit()
-            flash('已添加到收藏列表！', 'success')
+            return jsonify({'success': False, 'message': '该房源已在收藏列表中！'}), 400
+
+        # 创建收藏记录
+        favorite = Favorite(
+            user_id=current_user.id,
+            property_id=property_id
+        )
+        db.session.add(favorite)
+        db.session.commit()
+
+        return jsonify({'success': True, 'message': '已添加到收藏列表！'})
 
     except Exception as e:
         db.session.rollback()
-        flash('收藏失败，请重试！', 'error')
         print(f"收藏错误: {e}")
+        return jsonify({'success': False, 'message': '收藏失败，请重试！'}), 500
 
-    return redirect(request.referrer or url_for('properties'))
 
-
-@app.route('/remove_from_favorites/<int:favorite_id>')
+@app.route('/favorite/remove/<int:property_id>', methods=['POST'])
 @login_required
-def remove_from_favorites(favorite_id):
+def remove_favorite(property_id):
     try:
-        favorite = Favorite.query.get_or_404(favorite_id)
+        # 查找收藏记录
+        favorite = Favorite.query.filter_by(
+            user_id=current_user.id,
+            property_id=property_id
+        ).first()
 
-        # 确保用户只能删除自己的收藏
+        if not favorite:
+            return jsonify({'success': False, 'message': '未找到收藏记录！'}), 404
+
+        # 删除收藏记录
+        db.session.delete(favorite)
+        db.session.commit()
+
+        return jsonify({'success': True, 'message': '已取消收藏！'})
+
+    except Exception as e:
+        db.session.rollback()
+        print(f"取消收藏错误: {e}")
+        return jsonify({'success': False, 'message': '取消收藏失败，请重试！'}), 500
+
+
+# 删除收藏记录（通过收藏ID）
+@app.route('/favorite/delete/<int:favorite_id>', methods=['POST'])
+@login_required
+def delete_favorite(favorite_id):
+    try:
+        favorite = db.session.get(Favorite, favorite_id)
+
+        if not favorite:
+            return jsonify({'success': False, 'message': '收藏记录不存在！'}), 404
+
+        # 确保用户只能删除自己的收藏记录
         if favorite.user_id != current_user.id:
-            flash('无权操作！', 'error')
-            return redirect(url_for('profile'))
+            return jsonify({'success': False, 'message': '无权操作！'}), 403
 
         db.session.delete(favorite)
         db.session.commit()
-        flash('已从收藏列表中移除！', 'success')
+
+        return jsonify({'success': True, 'message': '收藏记录已删除！'})
 
     except Exception as e:
         db.session.rollback()
-        flash('移除失败，请重试！', 'error')
-        print(f"移除收藏错误: {e}")
+        print(f"删除收藏记录错误: {e}")
+        return jsonify({'success': False, 'message': '删除失败，请重试！'}), 500
 
-    return redirect(url_for('profile'))
+
+# 删除浏览记录
+@app.route('/history/delete/<int:history_id>', methods=['POST'])
+@login_required
+def delete_view_history(history_id):
+    try:
+        history = db.session.get(ViewHistory, history_id)
+
+        if not history:
+            return jsonify({'success': False, 'message': '浏览记录不存在！'}), 404
+
+        # 确保用户只能删除自己的浏览记录
+        if history.user_id != current_user.id:
+            return jsonify({'success': False, 'message': '无权操作！'}), 403
+
+        db.session.delete(history)
+        db.session.commit()
+
+        return jsonify({'success': True, 'message': '浏览记录已删除！'})
+
+    except Exception as e:
+        db.session.rollback()
+        print(f"删除浏览记录错误: {e}")
+        return jsonify({'success': False, 'message': '删除失败，请重试！'}), 500
 
 
 # API接口
@@ -528,7 +601,7 @@ def get_stats():
             'avg_price': round(avg_price, 2)
         })
     except Exception as e:
-        return jsonify({'error': str(e)})
+        return jsonify({'error': str(e)}), 500
 
 
 @app.route('/api/properties')
@@ -547,6 +620,21 @@ def api_properties():
         return jsonify(properties_data)
     except Exception as e:
         return jsonify([])
+
+
+# 添加调试路由，查看所有房源ID
+@app.route('/debug/properties')
+@login_required
+def debug_properties():
+    properties = Property.query.all()
+    result = []
+    for prop in properties:
+        result.append({
+            'id': prop.id,
+            'title': prop.title,
+            'location': prop.location
+        })
+    return jsonify(result)
 
 
 if __name__ == '__main__':
