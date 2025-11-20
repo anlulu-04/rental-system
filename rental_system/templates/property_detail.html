@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}{{ property.title }} - 智能租房系统{% endblock %}
+
+{% block content %}
+<section class="property-detail py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="property-gallery mb-4">
+                    <div class="main-image">
+                        <img src="{{ property.image_url }}" alt="{{ property.title }}" class="w-100 rounded">
+                    </div>
+                </div>
+
+                <div class="property-info mb-5">
+                    <h1 class="property-title">{{ property.title }}</h1>
+                    <p class="property-location"><i class="fas fa-map-marker-alt text-primary"></i> {{ property.location }}</p>
+
+                    <div class="property-highlights mb-4">
+                        <div class="row text-center">
+                            <div class="col">
+                                <div class="highlight-item">
+                                    <i class="fas fa-bed"></i>
+                                    <div class="highlight-value">{{ property.bedrooms }}</div>
+                                    <div class="highlight-label">卧室</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="highlight-item">
+                                    <i class="fas fa-bath"></i>
+                                    <div class="highlight-value">{{ property.bathrooms }}</div>
+                                    <div class="highlight-label">卫生间</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="highlight-item">
+                                    <i class="fas fa-ruler-combined"></i>
+                                    <div class="highlight-value">{{ property.area }}</div>
+                                    <div class="highlight-label">面积(㎡)</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="highlight-item">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <div class="highlight-value">{{ property.created_at.strftime('%m-%d') }}</div>
+                                    <div class="highlight-label">发布日期</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="property-description">
+                        <h4>房源描述</h4>
+                        <p>{{ property.description }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="sidebar-card sticky-top">
+                    <div class="card-body text-center">
+                        <h3 class="price">¥{{ property.price }}/月</h3>
+                        <div class="d-grid gap-2 mt-4">
+                            <button class="btn btn-primary btn-lg">
+                                <i class="fas fa-phone-alt me-2"></i> 联系房东
+                            </button>
+                            {% if is_favorited %}
+                                <a href="{{ url_for('remove_from_favorites', favorite_id=current_user.favorites|selectattr('property_id', 'equalto', property.id)|first.id) }}" class="btn btn-danger">
+                                    <i class="fas fa-heart me-2"></i> 取消收藏
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('add_to_favorites', property_id=property.id) }}" class="btn btn-outline-primary">
+                                    <i class="far fa-heart me-2"></i> 收藏房源
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card mt-4">
+                    <div class="card-body">
+                        <h5>房源特色</h5>
+                        <ul class="property-features-list">
+                            <li><i class="fas fa-check text-success me-2"></i> 精装修</li>
+                            <li><i class="fas fa-check text-success me-2"></i> 家电齐全</li>
+                            <li><i class="fas fa-check text-success me-2"></i> 拎包入住</li>
+                            <li><i class="fas fa-check text-success me-2"></i> 交通便利</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 相关房源推荐 -->
+        {% if related_properties %}
+        <section class="mt-5">
+            <h3 class="mb-4">同地区其他房源</h3>
+            <div class="row">
+                {% for related in related_properties %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 property-card">
+                        <img src="{{ related.image_url }}" class="card-img-top property-image" alt="{{ related.title }}">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ related.title }}</h6>
+                            <p class="card-text text-muted small">
+                                <i class="fas fa-map-marker-alt"></i> {{ related.location }}
+                            </p>
+                            <div class="property-features mb-2">
+                                <span class="badge bg-light text-dark me-1">
+                                    <i class="fas fa-home"></i> {{ related.property_type }}
+                                </span>
+                                <span class="badge bg-light text-dark me-1">
+                                    <i class="fas fa-bed"></i> {{ related.bedrooms }}室
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h6 text-primary mb-0">¥{{ related.price }}/月</span>
+                                <a href="{{ url_for('property_detail', property_id=related.id) }}" class="btn btn-sm btn-outline-primary">查看</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <div class="back-to-list mt-4">
+            <a href="{{ url_for('properties') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i> 返回房源列表
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+.property-detail {
+    background-color: #f8f9fa;
+}
+.sidebar-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    border: none;
+}
+.property-highlights {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+.highlight-item {
+    padding: 0.5rem;
+}
+.highlight-item i {
+    font-size: 1.5rem;
+    color: #3498db;
+    margin-bottom: 0.5rem;
+}
+.highlight-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+.highlight-label {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+.property-title {
+    color: #2c3e50;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.property-location {
+    color: #7f8c8d;
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+}
+.price {
+    color: #e74c3c;
+    font-weight: 700;
+    font-size: 2rem;
+}
+.property-features-list {
+    list-style: none;
+    padding: 0;
+}
+.property-features-list li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #ecf0f1;
+}
+.property-features-list li:last-child {
+    border-bottom: none;
+}
+.property-card {
+    transition: all 0.3s ease;
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+.property-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+.property-image {
+    height: 180px;
+    object-fit: cover;
+}
+</style>
+{% endblock %}

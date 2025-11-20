@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}房源浏览 - 智能租房系统{% endblock %}
+
+{% block content %}
+<section class="properties-page py-5">
+    <div class="container">
+        <!-- 页面标题区域 -->
+        <div class="row mb-5">
+            <div class="col">
+                <h1 class="display-5 fw-bold text-primary mb-3">探索理想住所</h1>
+                <p class="lead text-muted">从海量房源中找到最适合您的家</p>
+            </div>
+            <div class="col-auto d-flex align-items-center">
+                <div class="btn-group">
+                    <a href="{{ url_for('add_property') }}" class="btn btn-primary px-4">
+                        <i class="fas fa-plus me-2"></i>发布房源
+                    </a>
+                    <a href="{{ url_for('bulk_upload') }}" class="btn btn-outline-primary px-4">
+                        <i class="fas fa-upload me-2"></i>批量上传
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- 筛选侧边栏 -->
+            <div class="col-lg-3 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h5 class="mb-0 fw-semibold"><i class="fas fa-filter me-2 text-primary"></i>筛选条件</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="get" id="filter-form">
+                            <!-- 关键词搜索 -->
+                            <div class="mb-4">
+                                <label class="form-label fw-medium mb-2">关键词搜索</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                    <input type="text" class="form-control border-start-0" name="keyword" placeholder="位置、小区名...">
+                                </div>
+                            </div>
+
+                            <!-- 价格范围 -->
+                            <div class="mb-4">
+                                <label class="form-label fw-medium mb-2">价格范围</label>
+                                <div class="row g-2">
+                                    <div class="col">
+                                        <input type="number" class="form-control" name="min_price" placeholder="最低价">
+                                    </div>
+                                    <div class="col-auto d-flex align-items-center">
+                                        <span class="text-muted">-</span>
+                                    </div>
+                                    <div class="col">
+                                        <input type="number" class="form-control" name="max_price" placeholder="最高价">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 面积范围 -->
+                            <div class="mb-4">
+                                <label class="form-label fw-medium mb-2">面积范围</label>
+                                <div class="row g-2">
+                                    <div class="col">
+                                        <input type="number" class="form-control" name="min_area" placeholder="最小面积">
+                                    </div>
+                                    <div class="col-auto d-flex align-items-center">
+                                        <span class="text-muted">-</span>
+                                    </div>
+                                    <div class="col">
+                                        <input type="number" class="form-control" name="max_area" placeholder="最大面积">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 卧室数量 -->
+                            <div class="mb-4">
+                                <label class="form-label fw-medium mb-2">卧室数量</label>
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="bedrooms" value="" id="bedroom-any" checked>
+                                    <label class="btn btn-outline-primary" for="bedroom-any">不限</label>
+
+                                    <input type="radio" class="btn-check" name="bedrooms" value="1" id="bedroom-1">
+                                    <label class="btn btn-outline-primary" for="bedroom-1">1室</label>
+
+                                    <input type="radio" class="btn-check" name="bedrooms" value="2" id="bedroom-2">
+                                    <label class="btn btn-outline-primary" for="bedroom-2">2室</label>
+
+                                    <input type="radio" class="btn-check" name="bedrooms" value="3" id="bedroom-3">
+                                    <label class="btn btn-outline-primary" for="bedroom-3">3室</label>
+                                </div>
+                            </div>
+
+                            <!-- 房源类型 -->
+                            <div class="mb-4">
+                                <label class="form-label fw-medium mb-2">房源类型</label>
+                                <select class="form-select" name="property_type">
+                                    <option value="">全部类型</option>
+                                    <option value="公寓">公寓</option>
+                                    <option value="住宅">住宅</option>
+                                    <option value="别墅">别墅</option>
+                                </select>
+                            </div>
+
+                            <!-- 排序方式 -->
+                            <div class="mb-4">
+                                <label class="form-label fw-medium mb-2">排序方式</label>
+                                <select class="form-select" name="sort">
+                                    <option value="newest">最新发布</option>
+                                    <option value="price_asc">价格从低到高</option>
+                                    <option value="price_desc">价格从高到低</option>
+                                    <option value="area_desc">面积从大到小</option>
+                                </select>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary py-2">
+                                    <i class="fas fa-search me-2"></i>应用筛选
+                                </button>
+                                <a href="{{ url_for('properties') }}" class="btn btn-outline-secondary py-2">重置筛选</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 房源列表 -->
+            <div class="col-lg-9">
+                <!-- 统计信息 -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary rounded-pill fs-6 me-2">{{ properties|length }}</span>
+                        <span class="text-muted">找到符合条件的房源</span>
+                    </div>
+                    <div class="text-muted">
+                        <i class="fas fa-home me-1"></i> 共 {{ total_properties }} 套房源
+                    </div>
+                </div>
+
+                {% if properties %}
+                    <div class="row g-4">
+                        {% for property in properties %}
+                        <div class="col-xl-4 col-md-6">
+                            <div class="card property-card h-100 border-0 shadow-sm hover-shadow">
+                                <div class="position-relative overflow-hidden">
+                                    <img src="{{ property.image_url }}" class="card-img-top property-image" alt="{{ property.title }}" style="height: 220px; object-fit: cover;">
+                                    <div class="position-absolute top-0 start-0 m-3">
+                                        <span class="badge bg-{{ 'success' if property.property_type == '公寓' else 'info' if property.property_type == '住宅' else 'warning' }} bg-opacity-90 text-white">
+                                            {{ property.property_type }}
+                                        </span>
+                                    </div>
+                                    <div class="position-absolute bottom-0 start-0 w-100 p-3" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
+                                        <h5 class="text-white mb-1">¥{{ property.price }}/月</h5>
+                                    </div>
+                                </div>
+
+                                <div class="card-body">
+                                    <h6 class="card-title fw-semibold text-dark mb-2">{{ property.title }}</h6>
+                                    <p class="card-text text-muted small mb-3">
+                                        <i class="fas fa-map-marker-alt text-primary me-1"></i>
+                                        {{ property.location }}
+                                    </p>
+
+                                    <div class="property-features mb-3">
+                                        <div class="d-flex justify-content-between text-center">
+                                            <div class="feature-item">
+                                                <div class="feature-icon bg-light rounded-circle p-2 mb-1">
+                                                    <i class="fas fa-bed text-primary"></i>
+                                                </div>
+                                                <div class="feature-value fw-semibold">{{ property.bedrooms }}</div>
+                                                <div class="feature-label text-muted small">卧室</div>
+                                            </div>
+                                            <div class="feature-item">
+                                                <div class="feature-icon bg-light rounded-circle p-2 mb-1">
+                                                    <i class="fas fa-bath text-primary"></i>
+                                                </div>
+                                                <div class="feature-value fw-semibold">{{ property.bathrooms }}</div>
+                                                <div class="feature-label text-muted small">卫生间</div>
+                                            </div>
+                                            <div class="feature-item">
+                                                <div class="feature-icon bg-light rounded-circle p-2 mb-1">
+                                                    <i class="fas fa-ruler-combined text-primary"></i>
+                                                </div>
+                                                <div class="feature-value fw-semibold">{{ property.area }}</div>
+                                                <div class="feature-label text-muted small">面积</div>
+                                            </div>
+                                            <div class="feature-item">
+                                                <div class="feature-icon bg-light rounded-circle p-2 mb-1">
+                                                    <i class="fas fa-eye text-primary"></i>
+                                                </div>
+                                                <div class="feature-value fw-semibold">{{ property.view_count }}</div>
+                                                <div class="feature-label text-muted small">浏览</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <p class="card-text text-muted small mb-3 line-clamp-2">{{ property.description }}</p>
+                                </div>
+
+                                <div class="card-footer bg-transparent border-top-0 pt-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="far fa-clock me-1"></i>
+                                            {{ property.created_at.strftime('%Y-%m-%d') }}
+                                        </small>
+                                        <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn btn-primary btn-sm px-3">
+                                            查看详情 <i class="fas fa-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="empty-state">
+                            <i class="fas fa-home fa-4x text-muted mb-4"></i>
+                            <h4 class="text-muted mb-3">暂无符合条件的房源</h4>
+                            <p class="text-muted mb-4">尝试调整筛选条件或发布新的房源</p>
+                            <a href="{{ url_for('add_property') }}" class="btn btn-primary px-4">
+                                <i class="fas fa-plus me-2"></i>发布房源
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.property-card {
+    transition: all 0.3s ease;
+    border-radius: 12px;
+}
+.property-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+.hover-shadow:hover {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+.feature-item {
+    flex: 1;
+}
+.feature-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.empty-state {
+    padding: 3rem 0;
+}
+</style>
+{% endblock %}

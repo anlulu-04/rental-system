@@ -1,0 +1,33 @@
+from database import db
+from datetime import datetime
+
+
+class Property(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    price = db.Column(db.Integer, nullable=False)
+    location = db.Column(db.String(100), nullable=False)
+    bedrooms = db.Column(db.Integer, nullable=False)
+    bathrooms = db.Column(db.Integer, nullable=False)
+    area = db.Column(db.Integer, nullable=False)
+    property_type = db.Column(db.String(50), default='公寓')  # 新增：户型
+    image_url = db.Column(db.String(200), default='static/images/default.jpg')
+    view_count = db.Column(db.Integer, default=0)  # 新增：浏览量（用于最热房源）
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'title': self.title,
+            'description': self.description,
+            'price': self.price,
+            'location': self.location,
+            'bedrooms': self.bedrooms,
+            'bathrooms': self.bathrooms,
+            'area': self.area,
+            'property_type': self.property_type,
+            'image_url': self.image_url,
+            'view_count': self.view_count,
+            'created_at': self.created_at
+        }

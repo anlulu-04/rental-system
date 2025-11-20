@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- 搜索区域 -->
+<div class="search-section bg-primary text-white py-5 rounded mb-5">
+    <div class="container">
+        <h1 class="display-4 text-center mb-4">找到您的理想住所</h1>
+        <p class="lead text-center mb-4">探索全城优质房源，轻松找到心仪的家</p>
+
+        <!-- 搜索表单 -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <form method="get" class="bg-white rounded p-4 shadow">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label text-dark">地区</label>
+                            <select class="form-select" name="location">
+                                <option value="">所有地区</option>
+                                {% for location in locations %}
+                                <option value="{{ location }}"
+                                    {% if selected_location == location %}selected{% endif %}>
+                                    {{ location }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label text-dark">户型</label>
+                            <select class="form-select" name="property_type">
+                                <option value="">所有户型</option>
+                                {% for ptype in property_types %}
+                                <option value="{{ ptype }}"
+                                    {% if selected_property_type == ptype %}selected{% endif %}>
+                                    {{ ptype }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> 搜索
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="row text-center mt-4">
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-6">{{ total_count }}</h3>
+                    <p class="mb-0">可租房源</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-6" id="avg-price">--</h3>
+                    <p class="mb-0">平均价格</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-6" id="popular-area">--</h3>
+                    <p class="mb-0">热门区域</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-6" id="area-count">--</h3>
+                    <p class="mb-0">区域房源数</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 最新房源 -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title">最新房源</h2>
+        <a href="{{ url_for('properties') }}" class="btn btn-outline-primary">
+            查看更多 <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    {% if latest_properties %}
+    <div class="row">
+        {% for property in latest_properties %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 property-card">
+                <img src="{{ property.image_url }}" class="card-img-top property-image" alt="{{ property.title }}">
+                <div class="card-body">
+                    <span class="badge bg-success position-absolute top-0 start-0 m-2">新上</span>
+                    <h5 class="card-title">{{ property.title }}</h5>
+                    <p class="card-text text-muted">
+                        <i class="fas fa-map-marker-alt"></i> {{ property.location }}
+                    </p>
+                    <div class="property-features mb-2">
+                        <span class="badge bg-light text-dark me-1">
+                            <i class="fas fa-home"></i> {{ property.property_type }}
+                        </span>
+                        <span class="badge bg-light text-dark me-1">
+                            <i class="fas fa-bed"></i> {{ property.bedrooms }}室
+                        </span>
+                        <span class="badge bg-light text-dark">
+                            <i class="fas fa-ruler-combined"></i> {{ property.area }}㎡
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 text-primary mb-0">¥{{ property.price }}/月</span>
+                        <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn btn-sm btn-outline-primary">查看详情</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-home fa-4x text-muted mb-3"></i>
+        <h3 class="text-muted">暂无最新房源</h3>
+        <p class="text-muted">尝试调整筛选条件或<a href="{{ url_for('add_property') }}">发布房源</a></p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- 最热房源 -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title">最热房源</h2>
+        <a href="{{ url_for('properties') }}?sort=popular" class="btn btn-outline-primary">
+            查看更多 <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    {% if popular_properties %}
+    <div class="row">
+        {% for property in popular_properties %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 property-card">
+                <img src="{{ property.image_url }}" class="card-img-top property-image" alt="{{ property.title }}">
+                <div class="card-body">
+                    <span class="badge bg-danger position-absolute top-0 start-0 m-2">
+                        <i class="fas fa-fire"></i> 热门
+                    </span>
+                    <h5 class="card-title">{{ property.title }}</h5>
+                    <p class="card-text text-muted">
+                        <i class="fas fa-map-marker-alt"></i> {{ property.location }}
+                    </p>
+                    <div class="property-features mb-2">
+                        <span class="badge bg-light text-dark me-1">
+                            <i class="fas fa-home"></i> {{ property.property_type }}
+                        </span>
+                        <span class="badge bg-light text-dark me-1">
+                            <i class="fas fa-bed"></i> {{ property.bedrooms }}室
+                        </span>
+                        <span class="badge bg-light text-dark me-1">
+                            <i class="fas fa-eye"></i> {{ property.view_count }}浏览
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 text-primary mb-0">¥{{ property.price }}/月</span>
+                        <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn btn-sm btn-outline-primary">查看详情</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-fire fa-4x text-muted mb-3"></i>
+        <h3 class="text-muted">暂无热门房源</h3>
+        <p class="text-muted">房源正在积累人气中</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- 功能特色 -->
+<section class="mb-5">
+    <h2 class="section-title text-center mb-5">为什么选择我们</h2>
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                    <h4 class="card-title">智能搜索</h4>
+                    <p class="card-text">根据位置、价格、房型等多维度筛选，快速找到匹配房源。</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-home fa-3x text-primary mb-3"></i>
+                    <h4 class="card-title">海量房源</h4>
+                    <p class="card-text">覆盖全城各类房源，从公寓到别墅，满足不同需求。</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                    <h4 class="card-title">安全可靠</h4>
+                    <p class="card-text">严格审核房源信息，确保真实可靠，租房更安心。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 获取统计信息
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('avg-price').textContent = '¥' + data.avg_price;
+            document.getElementById('popular-area').textContent = data.popular_area;
+            document.getElementById('area-count').textContent = data.area_count;
+        })
+        .catch(error => {
+            console.error('Error fetching stats:', error);
+        });
+});
+</script>
+{% endblock %}

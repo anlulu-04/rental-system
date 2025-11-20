@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}批量上传 - 智能租房系统{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">批量上传房源数据</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>批量上传功能</h5>
+                        <p>点击下方按钮将自动生成50条虚拟房源数据并添加到数据库中。</p>
+                        <p><strong>注意：</strong>这将在数据库中创建真实的数据记录。</p>
+                    </div>
+                    
+                    <form method="post">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-database me-2"></i>生成50条示例数据
+                            </button>
+                            <a href="{{ url_for('properties') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-list me-2"></i>查看所有房源
+                            </a>
+                        </div>
+                    </form>
+                    
+                    <hr>
+                    
+                    <div class="mt-4">
+                        <h5>API接口</h5>
+                        <p>您也可以通过API接口获取房源数据：</p>
+                        <div class="card">
+                            <div class="card-body">
+                                <code>GET /api/properties</code> - 获取所有房源数据(JSON格式)<br>
+                                <code>GET /api/properties/search?q=关键词</code> - 搜索房源
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
