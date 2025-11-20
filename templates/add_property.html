@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}发布房源 - 智能租房系统{% endblock %}
+
+{% block content %}
+<section class="add-property py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h2 class="mb-0">发布新房源</h2>
+                        <p class="mb-0">填写详细信息，快速发布您的房源</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="title" class="form-label">房源标题 <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="title" name="title" placeholder="例如：朝阳区精装两居室，近地铁" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="price" class="form-label">月租金 (¥) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" id="price" name="price" min="0" placeholder="例如：3500" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="description" class="form-label">房源描述 <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="description" name="description" rows="4" placeholder="详细描述您的房源优势、周边设施、交通情况等..." required></textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="district" class="form-label">行政区 <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="district" name="district" required>
+                                            <option value="">选择行政区</option>
+                                            <option value="朝阳区">朝阳区</option>
+                                            <option value="海淀区">海淀区</option>
+                                            <option value="西城区">西城区</option>
+                                            <option value="东城区">东城区</option>
+                                            <option value="丰台区">丰台区</option>
+                                            <option value="石景山区">石景山区</option>
+                                            <option value="通州区">通州区</option>
+                                            <option value="大兴区">大兴区</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="location" class="form-label">详细位置 <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="location" name="location" placeholder="例如：望京SOHO附近" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-4">
+                                        <label for="bedrooms" class="form-label">卧室数量 <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" id="bedrooms" name="bedrooms" min="0" placeholder="例如：2" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-4">
+                                        <label for="bathrooms" class="form-label">卫生间数量 <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" id="bathrooms" name="bathrooms" min="0" placeholder="例如：1" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-4">
+                                        <label for="area" class="form-label">面积 (㎡) <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" id="area" name="area" min="0" placeholder="例如：85" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-4">
+                                        <label for="property_type" class="form-label">房源类型 <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="property_type" name="property_type" required>
+                                            <option value="公寓">公寓</option>
+                                            <option value="住宅">住宅</option>
+                                            <option value="别墅">别墅</option>
+                                            <option value="loft">loft</option>
+                                            <option value="合租房">合租房</option>
+                                            <option value="整租房">整租房</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-4">
+                                        <label for="floor" class="form-label">楼层</label>
+                                        <select class="form-select" id="floor" name="floor">
+                                            <option value="低层">低层</option>
+                                            <option value="中层" selected>中层</option>
+                                            <option value="高层">高层</option>
+                                            <option value="顶层">顶层</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-4">
+                                        <label for="orientation" class="form-label">朝向</label>
+                                        <select class="form-select" id="orientation" name="orientation">
+                                            <option value="南" selected>南</option>
+                                            <option value="北">北</option>
+                                            <option value="东">东</option>
+                                            <option value="西">西</option>
+                                            <option value="东南">东南</option>
+                                            <option value="西南">西南</option>
+                                            <option value="东北">东北</option>
+                                            <option value="西北">西北</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-4">
+                                        <label class="form-label">设施配置</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="has_elevator" id="has_elevator" checked>
+                                            <label class="form-check-label" for="has_elevator">有电梯</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="is_furnished" id="is_furnished" checked>
+                                            <label class="form-check-label" for="is_furnished">精装修</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="contact_name" class="form-label">联系人</label>
+                                        <input type="text" class="form-control" id="contact_name" name="contact_name" placeholder="例如：王先生" value="管理员">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="contact_phone" class="form-label">联系电话</label>
+                                        <input type="text" class="form-control" id="contact_phone" name="contact_phone" placeholder="例如：13800000000" value="13800000000">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="image_url" class="form-label">房源图片 URL</label>
+                                <input type="url" class="form-control" id="image_url" name="image_url" placeholder="https://example.com/image.jpg">
+                                <div class="form-text">请提供清晰的房源图片链接，如果没有，我们将使用默认图片。</div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">发布房源</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
